@@ -127,6 +127,21 @@ fpath=(
   $fpath
 )
 
+# uv / uvx completions
+# Homebrew's uv ships _uv and _uvx in its site-functions dir, which
+# brew shellenv already puts on fpath, so nothing to do when brew exists.
+# Without brew (e.g. uv from the standalone installer on Debian/FreeBSD),
+# generate them once into the completions dir above. To refresh them after
+# a uv upgrade, delete the two files and open a new shell.
+if ! command -v brew >/dev/null 2>&1 && command -v uv >/dev/null 2>&1; then
+  mkdir -p "$ZDOTDIR/completions"
+  [[ -f "$ZDOTDIR/completions/_uv" ]] ||
+    uv --generate-shell-completion zsh > "$ZDOTDIR/completions/_uv"
+  if command -v uvx >/dev/null 2>&1 && [[ ! -f "$ZDOTDIR/completions/_uvx" ]]; then
+    uvx --generate-shell-completion zsh > "$ZDOTDIR/completions/_uvx"
+  fi
+fi
+
 # Load Zsh completion system
 autoload -Uz compinit
 
@@ -140,18 +155,6 @@ mkdir -p "${ZSH_COMPDUMP:h}"
 # Initialize completions using the specified dump file
 # This speeds up shell startup after the first run
 compinit -d "$ZSH_COMPDUMP"
-
-
-# ==============================================================================
-# uv / uvx Shell Completions (Python Tooling)
-# ==============================================================================
-
-# Enable dynamic shell completions for uv and uvx
-# Only runs if both commands are available
-if command -v uv &>/dev/null && command -v uvx &>/dev/null; then
-  eval "$(uv --generate-shell-completion zsh)"
-  eval "$(uvx --generate-shell-completion zsh)"
-fi
 
 
 # ==============================================================================

@@ -6,3 +6,7 @@
 
 # VirtualEnvs
 /.venv/
+
+# Machine-local zsh completions (generated or hand-installed). They land
+# inside the repo when stow folds ~/.config/zsh into a single symlink.
+/zsh/.config/zsh/completions/
