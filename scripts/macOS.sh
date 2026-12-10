@@ -5,8 +5,9 @@
 #   bash scripts/macOS.sh
 
 # Quit System Settings so it does not overwrite the values written below
-# (named "System Preferences" before macOS 13 Ventura)
-osascript -e 'tell application "System Settings" to quit'
+# (named "System Preferences" before macOS 13 Ventura). Check first: a
+# plain "tell ... to quit" launches the app when it is not running.
+osascript -e 'if application "System Settings" is running then tell application "System Settings" to quit'
 
 echo "Setting up my Defaults:"
 
