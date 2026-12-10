@@ -19,8 +19,9 @@ echo "Finder..."
 # Keep folders on top when sorting by name
 defaults write com.apple.finder _FXSortFoldersFirst -bool true
 
-# Use column view in all Finder windows by default
-# Four-letter codes for the other view modes: `icnv`, `clmv`, `glyv`
+# Use column view in all Finder windows by default. View codes:
+# `icnv` icon, `Nlsv` list, `clmv` column, `glyv` gallery.
+# Folders with their own saved view (in .DS_Store) keep it.
 defaults write com.apple.finder FXPreferredViewStyle -string "clmv"
 
 # Finder: show path bar
@@ -54,7 +55,7 @@ echo "Dock and hot corners..."
 # Set the icon size of Dock items to 16 pixels
 defaults write com.apple.dock tilesize -integer 16
 
-# Automatically hide and show the Dock
+# Automatically hide and show the Dock, and magnify icons on hover
 defaults write com.apple.dock autohide -bool true
 defaults write com.apple.dock magnification -bool true
 
