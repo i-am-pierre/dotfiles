@@ -18,10 +18,25 @@
 
 {
 	// ------------------------------------------------------------------------
-	// Theme configuration
+	// Extensions
 	// ------------------------------------------------------------------------
-	// `mode` controls whether Zed follows system appearance or forces a mode.
-	// Possible values: "system" | "light" | "dark"
+	// Installed automatically on a new machine: the theme, the icon theme,
+	// language support (TOML, HTML, Ruby), Git Firefly (syntax highlighting
+	// for git files such as commit messages and .gitignore)
+	// and the macOS Classic theme.
+	"auto_install_extensions": {
+		"jetbrains-themes": true,
+		"jetbrains-new-ui-icons": true,
+		"toml": true,
+		"html": true,
+		"ruby": true,
+		"git-firefly": true,
+		"macos-classic": true,
+	},
+
+	// ------------------------------------------------------------------------
+	// Panels
+	// ------------------------------------------------------------------------
 	"outline_panel": {
 		"dock": "left",
 	},
@@ -31,11 +46,10 @@
 	"git_panel": {
 		"dock": "left",
 	},
-	"language_models": {
-		"ollama": {
-			"api_url": "http://localhost:11434",
-		},
-	},
+
+	// ------------------------------------------------------------------------
+	// Agent (local models via Ollama at its default URL)
+	// ------------------------------------------------------------------------
 	"agent": {
 		"dock": "right",
 		"default_model": {
@@ -44,47 +58,34 @@
 			"enable_thinking": false,
 		},
 		"favorite_models": [
-   {
-    "provider": "ollama",
-    "model": "devstral-small-2",
-    "enable_thinking": false
-   },
-   {
-    "provider": "ollama",
-    "model": "mistral-nemo:latest",
-    "enable_thinking": false
-   },
-   {
-    "provider": "ollama",
-    "model": "devstral-small-2:latest",
-    "enable_thinking": false
-   }
-  ],
+			{
+				"provider": "ollama",
+				"model": "mistral-nemo:latest",
+				"enable_thinking": false,
+			},
+			{
+				"provider": "ollama",
+				"model": "devstral-small-2:latest",
+				"enable_thinking": false,
+			},
+		],
 		"model_parameters": [],
 	},
-	"theme": {
-		"mode": "dark",
 
-		// Theme used when mode == "light"
-		"light": "JetBrains Dark",
-
-		// Theme used when mode == "dark"
-		"dark": "JetBrains Dark",
-	},
+	// ------------------------------------------------------------------------
+	// Theme configuration
+	// ------------------------------------------------------------------------
+	// A single name always uses that theme, whatever the system appearance.
+	// To follow light/dark mode instead, use an object:
+	//   { "mode": "system", "light": "<light theme>", "dark": "<dark theme>" }
+	"theme": "JetBrains Dark",
 
 	// ------------------------------------------------------------------------
 	// Icon theme configuration
 	// ------------------------------------------------------------------------
 	// Controls the file/tree icon set independently from the editor theme.
-	"icon_theme": {
-		"mode": "dark",
-
-		// Icon theme when in light mode
-		"light": "JetBrains New UI Icons (Dark)",
-
-		// Icon theme when in dark mode
-		"dark": "JetBrains New UI Icons (Dark)",
-	},
+	// Same rule: a single name, or a { mode, light, dark } object.
+	"icon_theme": "JetBrains New UI Icons (Dark)",
 
 	// ------------------------------------------------------------------------
 	// UI (chrome) font settings

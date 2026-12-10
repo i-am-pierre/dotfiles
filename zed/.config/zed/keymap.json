@@ -11,11 +11,5 @@
     "bindings": {
       "cmd-r": ["task::Spawn", { "task_name": "r/python" }]
     }
-  },
-  {
-    "context": "Editor && vim_mode == insert",
-    "bindings": {
-      // "j k": "vim::NormalBefore"
-    }
   }
 ]
