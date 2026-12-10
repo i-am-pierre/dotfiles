@@ -2,15 +2,18 @@
 # History Configuration
 # ==============================================================================
 
+# These are shell variables, not exported: only zsh reads them, and an
+# exported HISTFILE would be inherited by other shells (e.g. bash).
+
 # Location of the history file
 # Using ZDOTDIR keeps shell state out of $HOME root
-export HISTFILE="$ZDOTDIR/.zsh_history"
+HISTFILE="$ZDOTDIR/.zsh_history"
 
 # Number of commands kept in memory during a session
-export HISTSIZE=20000
+HISTSIZE=20000
 
-# Number of commands saved to disk when the shell exits
-export SAVEHIST=20000
+# Number of commands saved to disk
+SAVEHIST=20000
 
 # Save history with timestamps
 setopt EXTENDED_HISTORY
@@ -18,15 +21,11 @@ setopt EXTENDED_HISTORY
 # Do not record commands starting with a space (useful for secrets)
 setopt HISTIGNORESPACE
 
-# Share history between all running zsh sessions
+# Share history between all running zsh sessions: each command is
+# appended to the file as soon as it runs, and other sessions read it in.
+# This covers APPEND_HISTORY and INC_APPEND_HISTORY; the zsh manual says
+# INC_APPEND_HISTORY should be off when SHARE_HISTORY is on.
 setopt SHAREHISTORY
-
-# Append to the history file instead of overwriting it
-setopt APPEND_HISTORY
-
-# Write history entries immediately, not just on shell exit
-# Essential when using multiple terminals
-setopt INC_APPEND_HISTORY
 
 # When trimming history, expire duplicate entries first
 setopt HIST_EXPIRE_DUPS_FIRST
