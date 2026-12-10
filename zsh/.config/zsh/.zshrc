@@ -149,12 +149,27 @@ autoload -Uz compinit
 # Falls back safely if XDG_CACHE_HOME is not set
 ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
 
-# Ensure the parent directory exists
-mkdir -p "${ZSH_COMPDUMP:h}"
+# Ensure the parent directory exists (test first: mkdir is an external command)
+[[ -d "${ZSH_COMPDUMP:h}" ]] || mkdir -p "${ZSH_COMPDUMP:h}"
 
-# Initialize completions using the specified dump file
-# This speeds up shell startup after the first run
-compinit -d "$ZSH_COMPDUMP"
+# Initialize completions using the specified dump file.
+# A full compinit runs the compaudit security check and rescans fpath,
+# which is the slow part. Do that at most once a day (or when the dump is
+# missing); otherwise -C trusts the existing dump.
+# The glob qualifier (N.mh+24) matches the dump only if it is a plain file
+# modified more than 24 hours ago; N makes it expand to nothing otherwise.
+# After installing a new completion, run `compinit -d "$ZSH_COMPDUMP"`
+# (or delete the dump) to pick it up before the daily check does.
+_stale_compdump=( "$ZSH_COMPDUMP"(N.mh+24) )
+if [[ ! -f "$ZSH_COMPDUMP" ]] || (( ${#_stale_compdump} )); then
+  compinit -d "$ZSH_COMPDUMP"
+  # compinit leaves the dump untouched when nothing changed; touch it so the
+  # next full check is a day from now, not on every shell
+  touch "$ZSH_COMPDUMP"
+else
+  compinit -C -d "$ZSH_COMPDUMP"
+fi
+unset _stale_compdump
 
 
 # ==============================================================================
