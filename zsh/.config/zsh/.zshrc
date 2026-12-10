@@ -6,8 +6,10 @@
 # exported HISTFILE would be inherited by other shells (e.g. bash).
 
 # Location of the history file
-# Using ZDOTDIR keeps shell state out of $HOME root
-HISTFILE="$ZDOTDIR/.zsh_history"
+# History is state, not config: keep it under XDG_STATE_HOME, out of the
+# (stowed) config dir, so it can never end up inside the dotfiles repo
+HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
+[[ -d "${HISTFILE:h}" ]] || mkdir -p "${HISTFILE:h}"
 
 # Number of commands kept in memory during a session
 HISTSIZE=20000

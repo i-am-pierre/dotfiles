@@ -24,8 +24,19 @@ export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 # User-specific non-essential cached data
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 
+# User-specific state (history, logs): kept between runs, not config
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+
 # ZSH base directories
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
+
+# macOS Terminal.app: turn off Apple's per-window session save/restore
+# (/etc/zshrc_Apple_Terminal). It writes $ZDOTDIR/.zsh_sessions/ and
+# competes with the single shared history set up in .zshrc. Apple's script
+# reads this variable, and documents setting it in .zshenv.
+if [[ "$OSTYPE" == darwin* ]]; then
+  export SHELL_SESSIONS_DISABLE=1
+fi
 
 
 
