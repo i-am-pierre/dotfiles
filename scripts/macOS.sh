@@ -7,8 +7,9 @@
 # Repo root: from install.sh, or worked out from this script's location
 MY_DOT_DIR="${MY_DOT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)}"
 
-# Close any open System Preferences panes to prevent conflicts
-osascript -e 'tell application "System Preferences" to quit'
+# Quit System Settings so it does not overwrite the values written below
+# (named "System Preferences" before macOS 13 Ventura)
+osascript -e 'tell application "System Settings" to quit'
 
 echo "Setting up my Defaults:"
 
@@ -47,10 +48,10 @@ defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
 defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
 
 ###############################################################################
-# Dock, Dashboard, and hot corners                                            #
+# Dock and hot corners                                                        #
 ###############################################################################
 
-echo "Dock, Dashboard, and hot corners..."
+echo "Dock and hot corners..."
 
 # Set the icon size of Dock items to 16 pixels
 defaults write com.apple.dock tilesize -integer 16
@@ -62,28 +63,11 @@ defaults write com.apple.dock magnification -bool true
 # Setting hot corners
 # Set Top left to Start screen Saver
 defaults write com.apple.dock wvous-tl-corner -integer 5
-# Set Bottom left to Misson Control
+# Set Bottom left to Mission Control
 defaults write com.apple.dock wvous-bl-corner -integer 2
 # Set Bottom right to Desktop
 defaults write com.apple.dock wvous-br-corner -integer 4
 
-
-###############################################################################
-# Safari & WebKit                                                             #
-###############################################################################
-
-echo "Safari..."
-# Show the full URL in the address bar (note: this still hides the scheme)
-defaults write com.apple.Safari ShowFullURLInSmartSearchField -bool true
-
-# Enable “Do Not Track”
-defaults write com.apple.Safari SendDoNotTrackHTTPHeader -bool true
-
-# Prevent Safari from opening ‘safe’ files automatically after downloading
-defaults write com.apple.Safari AutoOpenSafeDownloads -bool false
-
-# Warn about fraudulent websites
-defaults write com.apple.Safari WarnAboutFraudulentWebsites -bool true
 
 ###############################################################################
 # Terminal                                                                    #
@@ -95,11 +79,10 @@ if [ -f "$MY_DOT_DIR/scripts/com.apple.Terminal.plist" ] ; then
   cp "$MY_DOT_DIR/scripts/com.apple.Terminal.plist" "$HOME"/Library/Preferences || { echo "Failed to copy Terminal.plist"; exit 1; }
 fi
 
-for app in "Activity Monitor" \
-	"Dock" \
-	"Finder" \
-	"Safari" \ ; do
-	killall "${app}" &> /dev/null
+# Restart the apps whose settings changed so they pick up the new values.
+# killall fails when an app is not running; that is fine.
+for app in "Dock" "Finder"; do
+	killall "${app}" &> /dev/null || true
 done
 
 echo -e "Done. Some of these changes may require a logout/restart to take effect."
