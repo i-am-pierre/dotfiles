@@ -44,6 +44,8 @@ brew "stow"
 brew "tmux"
 # Extremely fast Python package installer and resolver, written in Rust
 brew "uv"
+# Vi 'workalike' with many additional features
+brew "vim"
 # Tool for managing your YubiKey configuration
 brew "ykman"
 
@@ -52,59 +54,23 @@ cask "rectangle"
 # Multiplayer code editor
 cask "zed"
 
-if minimal
-  # ----------------------------------------------------------------------------
-  # Minimal only: these were in the old Brewfile_small but not in the
-  # full Brewfile. Kept as they were until reviewed.
-  # ----------------------------------------------------------------------------
-
-  # Vi 'workalike' with many additional features
-  brew "vim"
-  # Tool Command Language
-  brew "tcl-tk"
-  # GNU database manager
-  brew "gdbm"
-else
+unless minimal
   # ----------------------------------------------------------------------------
   # Full set: everything else
   # ----------------------------------------------------------------------------
 
   # Simple, modern, secure file encryption
   brew "age"
-  # Tool for generating GNU Standards-compliant Makefiles
-  brew "automake"
-  # Get a file from an HTTP, HTTPS or FTP server
-  brew "curl"
   # Update of iperf: measures TCP, UDP, and SCTP bandwidth
   brew "iperf3"
-  # Provides library functionality for FIDO U2F & FIDO 2.0, including USB
-  brew "libfido2"
-  # C library of Git core methods that is re-entrant and linkable
-  brew "libgit2"
-  # Generic library support script
-  brew "libtool"
-  # C library for manipulating Yubico one-time passwords
-  brew "libyubikey"
-  # Small build system for use with gyp or CMake
-  brew "ninja"
   # Port scanning utility for large networks
   brew "nmap"
-  # Package compiler and linker metadata toolkit
-  brew "pkgconf"
-  # Easily download, build, install, upgrade, and uninstall Python packages
-  brew "python-setuptools"
-  # Powerful, clean, object-oriented scripting language
-  brew "ruby"
   # Static analysis and lint tool, for (ba)sh scripts
   brew "shellcheck"
   # Editor of encrypted files
   brew "sops"
-  # Validating, recursive, caching DNS resolver
-  brew "unbound"
   # Tools for the WireGuard secure network tunnel
   brew "wireguard-tools"
-  # High-performance theorem prover
-  brew "z3"
 
   # Application uninstaller
   cask "appcleaner"
