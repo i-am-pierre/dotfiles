@@ -200,6 +200,12 @@ rm ~/.cache/zsh/zcompdump && exec zsh
   exec zsh
   ```
 
+## Versioning
+
+Releases use calendar versioning, `vYY.MM.N`: the year and month of the
+release, then a counter starting at 0 for each month (for example
+`v26.12.0`, then `v26.12.1`). Each release is a git tag on `main`.
+
 ## License
 
 MIT, see [LICENSE.md](LICENSE.md).
