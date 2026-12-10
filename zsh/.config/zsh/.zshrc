@@ -60,6 +60,10 @@ autoload -Uz add-zsh-hook
 # Load vcs_info for lightweight VCS (Git) prompt integration
 autoload -Uz vcs_info
 
+# Only probe for Git. By default vcs_info tries every backend it knows
+# (svn, hg, bzr, ...) before each prompt.
+zstyle ':vcs_info:*' enable git
+
 # Configure Git branch display format
 # %b = branch name
 # %F{red} = red foreground color
