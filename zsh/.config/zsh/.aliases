@@ -109,3 +109,8 @@ alias zs='zed $ZDOTDIR/.zshrc'
 # file and re-run compinit on top of the old state. exec keeps the cwd and
 # exported variables.
 alias zr='exec zsh'
+
+# macOS crontab runs $VISUAL as one program name, so "zed --wait" fails
+# there. Use plain $EDITOR for crontab instead (nano if EDITOR is unset:
+# crontab treats an empty VISUAL as the editor name and fails).
+alias crontab='VISUAL=${EDITOR:-nano} crontab'

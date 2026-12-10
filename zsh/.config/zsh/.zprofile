@@ -55,7 +55,8 @@ typeset -U path
 
 # Set here (not in .zshenv) so PATH from brew shellenv is already in place.
 # --wait makes zed block until the file is closed, which callers such as
-# Ctrl-X Ctrl-E (edit-command-line) and crontab -e need.
+# Ctrl-X Ctrl-E (edit-command-line) need. crontab -e uses $EDITOR instead
+# (see .aliases).
 # When zed is missing, VISUAL stays unset and tools fall back to $EDITOR.
 if command -v zed >/dev/null 2>&1; then
   export VISUAL="zed --wait"
