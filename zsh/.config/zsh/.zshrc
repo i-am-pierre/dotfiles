@@ -160,7 +160,8 @@ fi
 
 # Export the current TTY for GPG
 # Required for correct pinentry behavior in terminal sessions
-export GPG_TTY="$(tty)"
+# $TTY is set by zsh itself, so this avoids forking the external tty command
+export GPG_TTY="$TTY"
 
 
 # ==============================================================================
