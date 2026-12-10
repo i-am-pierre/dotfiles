@@ -95,7 +95,9 @@ case "$MY_OS" in
             else
                 echo "### Installing the full set from $BREWFILE_PATH"
             fi
-            HOMEBREW_DOTFILES_MINIMAL=$BREW_MINIMAL brew bundle --file "$BREWFILE_PATH"
+            # --verbose: show each download and install step, not just one
+            # line per Brewfile entry (dependencies install silently otherwise)
+            HOMEBREW_DOTFILES_MINIMAL=$BREW_MINIMAL brew bundle --verbose --file "$BREWFILE_PATH"
         else
             echo "### Skipping brew bundle (per user choice)"
         fi
