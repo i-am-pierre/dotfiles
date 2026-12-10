@@ -20,15 +20,19 @@ MY_DOT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 # Optional: allow selecting a Brewfile variant or skipping it
 BREWFILE_OPTION=${1:-}
 
+# One Brewfile for both variants: HOMEBREW_DOTFILES_MINIMAL=1 makes it
+# install the core set only (see the top of the Brewfile)
+BREWFILE_PATH="$MY_DOT_DIR/Brewfile"
+BREW_MINIMAL=0
+
 case "$BREWFILE_OPTION" in
     --brewfile-small)
-        BREWFILE_PATH="$MY_DOT_DIR/Brewfile_small"
+        BREW_MINIMAL=1
         ;;
     --no-brewfile)
         BREWFILE_PATH=""
         ;;
     ""|--brewfile)
-        BREWFILE_PATH="$MY_DOT_DIR/Brewfile"
         ;;
     *)
         echo "Invalid option: $BREWFILE_OPTION"
@@ -86,8 +90,12 @@ case "$MY_OS" in
         eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
 
         if [ -n "$BREWFILE_PATH" ]; then
-            echo "### Installing content of Brewfile: $BREWFILE_PATH"
-            brew bundle --file "$BREWFILE_PATH"
+            if [ "$BREW_MINIMAL" -eq 1 ]; then
+                echo "### Installing the core set from $BREWFILE_PATH"
+            else
+                echo "### Installing the full set from $BREWFILE_PATH"
+            fi
+            HOMEBREW_DOTFILES_MINIMAL=$BREW_MINIMAL brew bundle --file "$BREWFILE_PATH"
         else
             echo "### Skipping brew bundle (per user choice)"
         fi
