@@ -109,6 +109,3 @@ alias zs='zed $ZDOTDIR/.zshrc'
 # file and re-run compinit on top of the old state. exec keeps the cwd and
 # exported variables.
 alias zr='exec zsh'
-
-# yt-dlp: best video + audio format
-alias ytdl="yt-dlp -f 'bv*+ba'"
