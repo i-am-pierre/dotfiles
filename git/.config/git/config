@@ -1,0 +1,22 @@
+[user]
+	name = I am Pierre
+	email = i_am_pierre@icloud.com
+#	signingkey = "0x9B2163E6A072FE32"
+[commit]
+#    gpgsign = true
+[tag]
+#   gpgSign = true
+[core]
+	editor = zed --wait --new
+[init]
+	defaultBranch = main
+[diff]
+	tool = zed
+[difftool "zed"]
+	cmd = zed --wait --diff $LOCAL $REMOTE
+[merge]
+	tool = zed
+[mergetool "zed"]
+	cmd = zed --wait $MERGED
+[pager]
+	log = False
