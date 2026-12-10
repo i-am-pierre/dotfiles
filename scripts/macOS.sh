@@ -58,6 +58,8 @@ defaults write com.apple.dock tilesize -integer 16
 # Automatically hide and show the Dock, and magnify icons on hover
 defaults write com.apple.dock autohide -bool true
 defaults write com.apple.dock magnification -bool true
+# Use the macOS default magnified size (no largesize key)
+defaults delete com.apple.dock largesize 2> /dev/null || true
 
 # Setting hot corners
 # Set Top left to Start screen Saver
