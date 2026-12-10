@@ -1,11 +1,6 @@
 [user]
 	name = I am Pierre
 	email = i_am_pierre@icloud.com
-#	signingkey = "0x9B2163E6A072FE32"
-[commit]
-#    gpgsign = true
-[tag]
-#   gpgSign = true
 [core]
 	editor = zed --wait --new
 [init]

@@ -1,4 +1,4 @@
-"My personilized vimrc file
+"My personalized vimrc file
 
 " Disable compatibility with vi which can cause unexpected issues.
 set nocompatible

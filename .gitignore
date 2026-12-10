@@ -7,6 +7,7 @@
 # VirtualEnvs
 /.venv/
 
-# Machine-local zsh completions (generated or hand-installed). They land
-# inside the repo when stow folds ~/.config/zsh into a single symlink.
+# Machine-local zsh completions (generated or hand-installed). install.sh
+# links with stow --no-folding, so they stay in ~/.config/zsh/completions/;
+# this rule only guards against an older, folded setup.
 /zsh/.config/zsh/completions/
