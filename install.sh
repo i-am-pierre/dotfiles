@@ -1,14 +1,24 @@
 #!/bin/sh
 # File: install.sh
+#
+# Bootstrap this dotfiles repo on macOS, Debian or FreeBSD.
+# Safe to re-run: each step checks what is already in place.
 
-# Define package list
+# -e: stop at the first failing command. -u: an unset variable is an error.
+set -eu
+
+# Define package list (Debian / FreeBSD)
 PKG_LIST="bat git pwgen stow tmux vim zsh"
 
-# Get Current directory (the dotfiles repo root)
-MY_DOT_DIR=$(cd "$(dirname "$0")" && pwd)
+# Stow packages (top-level folders of this repo) linked into $HOME
+STOW_PACKAGES="git tmux vim zsh zed"
+
+# Get Current directory (the dotfiles repo root), with symlinks resolved
+# so it can be compared with resolved link targets below
+MY_DOT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 
 # Optional: allow selecting a Brewfile variant or skipping it
-BREWFILE_OPTION=$1
+BREWFILE_OPTION=${1:-}
 
 case "$BREWFILE_OPTION" in
     --brewfile-small)
@@ -34,9 +44,12 @@ install_packages() {
     echo "### You are using $PACKAGE_MANAGER"
 
     if command -v "$PACKAGE_MANAGER" >/dev/null 2>&1; then
+        # PKG_LIST is unquoted on purpose: one argument per package
         if [ "$PACKAGE_MANAGER" = "apt" ]; then
+            # shellcheck disable=SC2086
             sudo "$PACKAGE_MANAGER" update && sudo "$PACKAGE_MANAGER" install -y $PKG_LIST
         elif [ "$PACKAGE_MANAGER" = "pkg" ]; then
+            # shellcheck disable=SC2086
             sudo "$PACKAGE_MANAGER" update -f && sudo "$PACKAGE_MANAGER" install -y $PKG_LIST
         else
             echo "### Unsupported package manager: $PACKAGE_MANAGER"
@@ -93,12 +106,81 @@ case "$MY_OS" in
         ;;
 esac
 
-echo "### Creating .config structure"
-mkdir -p "$HOME/.config/zsh" "$HOME/.config/git" "$HOME/.config/vim" "$HOME/.config/zed"
+# Print the physical path a file or link in $HOME really points to, so we
+# can tell whether it already belongs to this repo (directly, or through a
+# symlinked parent directory).
+resolve_path() {
+    rp_dir=$(cd "$(dirname "$1")" && pwd -P) || return 0
+    if [ -L "$1" ]; then
+        rp_link=$(readlink "$1")
+        case "$rp_link" in
+            /*) ;;
+            *) rp_link="$rp_dir/$rp_link" ;;
+        esac
+        if rp_ldir=$(cd "$(dirname "$rp_link")" 2>/dev/null && pwd -P); then
+            echo "$rp_ldir/$(basename "$rp_link")"
+        else
+            echo "$rp_link"
+        fi
+    else
+        echo "$rp_dir/$(basename "$1")"
+    fi
+}
+
+# Stow refuses to replace files it does not own. Before linking, move any
+# such file out of the way: a regular file (for example a settings.json an
+# app created on first launch), or a symlink pointing somewhere else.
+# Files already linked into this repo are left alone. Backups go to
+# ~/.dotfiles-backup/<date-time>/, keeping their path relative to $HOME.
+backup_conflicts() {
+    backup_dir="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+    for pkg in $STOW_PACKAGES; do
+        # A folded directory from an older stow run (for example ~/.config
+        # as a symlink into this repo) is ours: remove just that link so
+        # stow --no-folding can create a real directory there. find lists
+        # parents before children, so the outermost link goes first.
+        (cd "$MY_DOT_DIR/$pkg" && find . -mindepth 1 -type d -print) |
+        while IFS= read -r rel; do
+            rel=${rel#./}
+            target="$HOME/$rel"
+            [ -L "$target" ] || continue
+            case "$(resolve_path "$target")" in
+                "$MY_DOT_DIR"/*)
+                    rm "$target"
+                    echo "### Removed folded directory link $target"
+                    ;;
+            esac
+        done
+        (cd "$MY_DOT_DIR/$pkg" && find . \( -type f -o -type l \) ! -name .DS_Store -print) |
+        while IFS= read -r rel; do
+            rel=${rel#./}
+            target="$HOME/$rel"
+            # Nothing there (not even a dangling link): nothing to back up
+            if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+                continue
+            fi
+            case "$(resolve_path "$target")" in
+                "$MY_DOT_DIR"/*) continue ;;
+            esac
+            mkdir -p "$backup_dir/$(dirname "$rel")"
+            mv "$target" "$backup_dir/$rel"
+            echo "### Backed up $target to $backup_dir/$rel"
+        done
+    done
+}
 
 echo "### Creating symlinks using Stow"
 if command -v stow >/dev/null 2>&1; then
-    stow -vSt "$HOME" git tmux vim zsh zed || {
+    backup_conflicts
+    # --no-folding: link files one by one and create real directories, so
+    #   ~/.config/<app> never becomes a symlink into this repo (apps would
+    #   then write their own files into the repo).
+    # --restow: refresh links on a re-run and drop links to removed files.
+    # -d: the stow directory is this repo, wherever the script is run from.
+    # STOW_PACKAGES is unquoted on purpose: one argument per package.
+    # shellcheck disable=SC2086
+    stow --no-folding --restow --ignore='\.DS_Store' -v \
+        -d "$MY_DOT_DIR" -t "$HOME" $STOW_PACKAGES || {
         echo "Failed to stow dotfiles"
         exit 1
     }
@@ -106,12 +188,12 @@ else
     echo "Stow not found. Please install it."
 fi
 
-CURRENT_SHELL=$(basename "$SHELL")
+CURRENT_SHELL=$(basename "${SHELL:-}")
 ZSH_PATH=$(command -v zsh)
 
 if [ "$CURRENT_SHELL" != "$(basename "$ZSH_PATH")" ]; then
     echo "### Changing default shell to Zsh"
-    chsh -s "$ZSH_PATH" "$USER" || {
+    chsh -s "$ZSH_PATH" "${USER:-$(id -un)}" || {
         echo "Failed to update shell to zsh"
         exit 1
     }
