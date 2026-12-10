@@ -4,9 +4,6 @@
 # Apply macOS defaults. Run by install.sh, or on its own:
 #   bash scripts/macOS.sh
 
-# Repo root: from install.sh, or worked out from this script's location
-MY_DOT_DIR="${MY_DOT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)}"
-
 # Quit System Settings so it does not overwrite the values written below
 # (named "System Preferences" before macOS 13 Ventura)
 osascript -e 'tell application "System Settings" to quit'
@@ -68,16 +65,6 @@ defaults write com.apple.dock wvous-bl-corner -integer 2
 # Set Bottom right to Desktop
 defaults write com.apple.dock wvous-br-corner -integer 4
 
-
-###############################################################################
-# Terminal                                                                    #
-###############################################################################
-
-echo "Terminal..."
-# Copy my prefences plist into ~/Library/Prefrences
-if [ -f "$MY_DOT_DIR/scripts/com.apple.Terminal.plist" ] ; then
-  cp "$MY_DOT_DIR/scripts/com.apple.Terminal.plist" "$HOME"/Library/Preferences || { echo "Failed to copy Terminal.plist"; exit 1; }
-fi
 
 # Restart the apps whose settings changed so they pick up the new values.
 # killall fails when an app is not running; that is fine.

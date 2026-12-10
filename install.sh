@@ -16,8 +16,6 @@ STOW_PACKAGES="git tmux vim zsh zed"
 # Get Current directory (the dotfiles repo root), with symlinks resolved
 # so it can be compared with resolved link targets below
 MY_DOT_DIR=$(cd "$(dirname "$0")" && pwd -P)
-# Exported so scripts/macOS.sh (run as a separate process) can find files
-export MY_DOT_DIR
 
 # Optional: allow selecting a Brewfile variant or skipping it
 BREWFILE_OPTION=${1:-}
