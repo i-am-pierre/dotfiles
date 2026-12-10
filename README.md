@@ -101,8 +101,7 @@ and FreeBSD, log out and back in so the new login shell applies.
 ```
 
 This writes `/etc/pam.d/sudo_local`, which survives macOS updates.
-With `pam-reattach` installed (it is in the `Brewfile`), Touch ID also
-works inside tmux. Re-run the script after installing `pam-reattach`.
+Inside tmux, sudo still asks for the password.
 
 **SSH and GPG keys:** follow the
 [YubiKey guide](https://github.com/drduh/YubiKey-Guide).

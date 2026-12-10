@@ -31,9 +31,6 @@ brew "gawk"
 brew "gnupg"
 # Improved top (interactive process viewer)
 brew "htop"
-# PAM module for reattaching to the user's GUI (Aqua) session
-# (lets Touch ID for sudo work inside tmux; see scripts/enable_touchid_sudo.sh)
-brew "pam-reattach"
 # Pinentry for GPG on Mac
 brew "pinentry-mac"
 # Password generator
