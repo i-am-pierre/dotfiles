@@ -55,8 +55,21 @@ visudo    # uncomment: %wheel ALL=(ALL:ALL) ALL
 
 ### 2. Clone and run the installer
 
+Clone over HTTPS (works on a fresh machine, no keys needed):
+
 ```sh
 git clone https://github.com/i-am-pierre/dotfiles.git ~/.dotfiles
+```
+
+Or over SSH, if your SSH key (or YubiKey) is already set up:
+
+```sh
+git clone git@github.com:i-am-pierre/dotfiles.git ~/.dotfiles
+```
+
+Then run the installer:
+
+```sh
 ~/.dotfiles/install.sh
 ```
 
@@ -111,7 +124,8 @@ Inside tmux, sudo still asks for the password.
 The shell then generates uv's completions once into
 `~/.config/zsh/completions/`. (On macOS, uv comes from the `Brewfile`.)
 
-**Switch the repo remote to SSH** once your keys are set up:
+**If you cloned over HTTPS**, switch the remote to SSH once your keys
+are set up:
 
 ```sh
 git -C ~/.dotfiles remote set-url origin git@github.com:i-am-pierre/dotfiles.git
