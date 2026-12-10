@@ -83,43 +83,40 @@ PROMPT='[%F{green}%n@%m%f] %F{cyan}%~%f ${vcs_info_msg_0_}
 > '
 
 # ==============================================================================
-# ZLE Widgets (interactive shells only)
+# ZLE Widgets
 # ==============================================================================
-if [[ -o interactive ]]; then
+# .zshrc is only read by interactive shells, so no interactive check is needed
 
-  # Load the widget that opens the current command in $EDITOR
-  autoload -Uz edit-command-line
-  zle -N edit-command-line
-  bindkey '^X^E' edit-command-line
+# Load the widget that opens the current command in $EDITOR
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey '^X^E' edit-command-line
 
-  # Enable "magic space"
-  bindkey ' ' magic-space
+# Enable "magic space"
+bindkey ' ' magic-space
 
-  # ----------------------------------------------------------------------------
-  # Empty Enter → ls
-  # ----------------------------------------------------------------------------
-  function zle-empty-enter-ls() {
-    if [[ -n "${BUFFER//[[:space:]]/}" ]]; then
-      zle accept-line
-      return
-    fi
+# ----------------------------------------------------------------------------
+# Empty Enter → ls
+# ----------------------------------------------------------------------------
+function zle-empty-enter-ls() {
+  if [[ -n "${BUFFER//[[:space:]]/}" ]]; then
+    zle accept-line
+    return
+  fi
 
-    zle -I
-    # Aliases are not expanded here, so pick the colour flag explicitly.
-    # GNU ls (Linux): --color=auto. BSD ls (macOS, FreeBSD): -G.
-    # (On GNU ls, -G means --no-group, not colour.)
-    if [[ "$OSTYPE" == linux* ]]; then
-      command ls --color=auto
-    else
-      command ls -G
-    fi
-  }
+  zle -I
+  # Aliases are not expanded here, so pick the colour flag explicitly.
+  # GNU ls (Linux): --color=auto. BSD ls (macOS, FreeBSD): -G.
+  # (On GNU ls, -G means --no-group, not colour.)
+  if [[ "$OSTYPE" == linux* ]]; then
+    command ls --color=auto
+  else
+    command ls -G
+  fi
+}
 
-  zle -N zle-empty-enter-ls
-  bindkey -r '^M'
-  bindkey '^M' zle-empty-enter-ls
-
-fi
+zle -N zle-empty-enter-ls
+bindkey '^M' zle-empty-enter-ls
 
 # ==============================================================================
 # Completion System (XDG-compliant)
@@ -191,19 +188,16 @@ export GPG_TTY="$TTY"
 # Tool-Specific Environment Variables
 # ==============================================================================
 
-# Configure bat (cat replacement) theme if installed
+# bat (cat replacement) theme. Setting it when bat is absent is harmless.
 # Visual Studio Dark+ matches most modern editors
-if command -v bat &>/dev/null; then
-  export BAT_THEME="Visual Studio Dark+"
-fi
+export BAT_THEME="Visual Studio Dark+"
 
 # ==============================================================================
 # Brew
 # ==============================================================================
-if command -v brew &>/dev/null; then
-  # Force download via HTTPS only (already default, but explicit)
-  export HOMEBREW_NO_INSECURE_REDIRECT=1
-fi
+# Force download via HTTPS only (already default, but explicit).
+# Only brew reads it, so it is harmless where brew is not installed.
+export HOMEBREW_NO_INSECURE_REDIRECT=1
 
 # ==============================================================================
 # Aliases
