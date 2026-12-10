@@ -16,6 +16,8 @@ STOW_PACKAGES="git tmux vim zsh zed"
 # Get Current directory (the dotfiles repo root), with symlinks resolved
 # so it can be compared with resolved link targets below
 MY_DOT_DIR=$(cd "$(dirname "$0")" && pwd -P)
+# Exported so scripts/macOS.sh (run as a separate process) can find files
+export MY_DOT_DIR
 
 # Optional: allow selecting a Brewfile variant or skipping it
 BREWFILE_OPTION=${1:-}
@@ -93,9 +95,11 @@ case "$MY_OS" in
         fi
 
         echo "### Running macOS-specific script"
+        # Run it with bash as its own process (it is a bash script, and this
+        # one is sh): its variables, exits and errors cannot leak into here
         if [ -f "$MY_DOT_DIR/scripts/macOS.sh" ]; then
-            . "$MY_DOT_DIR/scripts/macOS.sh" || {
-                echo "Failed to source macOS.sh"
+            bash "$MY_DOT_DIR/scripts/macOS.sh" || {
+                echo "Failed to run macOS.sh"
                 exit 1
             }
         fi

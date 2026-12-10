@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 # File: macOS.sh
+#
+# Apply macOS defaults. Run by install.sh, or on its own:
+#   bash scripts/macOS.sh
+
+# Repo root: from install.sh, or worked out from this script's location
+MY_DOT_DIR="${MY_DOT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)}"
 
 # Close any open System Preferences panes to prevent conflicts
 osascript -e 'tell application "System Preferences" to quit'
@@ -85,8 +91,8 @@ defaults write com.apple.Safari WarnAboutFraudulentWebsites -bool true
 
 echo "Terminal..."
 # Copy my prefences plist into ~/Library/Prefrences
-if [ -f "scripts/com.apple.Terminal.plist" ] ; then
-  cp scripts/com.apple.Terminal.plist "$HOME"/Library/Preferences || { echo "Failed to copy Terminal.plist"; exit 1; }
+if [ -f "$MY_DOT_DIR/scripts/com.apple.Terminal.plist" ] ; then
+  cp "$MY_DOT_DIR/scripts/com.apple.Terminal.plist" "$HOME"/Library/Preferences || { echo "Failed to copy Terminal.plist"; exit 1; }
 fi
 
 for app in "Activity Monitor" \
